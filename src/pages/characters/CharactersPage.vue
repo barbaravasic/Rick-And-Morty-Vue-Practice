@@ -6,6 +6,7 @@
         v-for="character in characters"
         :key="character.id"
         :character="character"
+        :onClick="() => onCardClick(character.id)"
       />
     </div>
     <the-pagination
@@ -21,7 +22,7 @@
 </template>
 
 <script>
-import { computed, defineComponent, ref, watch } from "vue";
+import { computed, defineComponent, getCurrentInstance, ref, watch } from "vue";
 import ThePagination from "../../components/ThePagination.vue";
 import CharacterCard from "./CharacterCard.vue";
 import { useCharacters } from "./hooks/useCharacters";
@@ -32,17 +33,12 @@ export default defineComponent({
     const resultsPerPage = 10;
     const page = ref(1);
 
-    // reactive apiPage based on page ref
     const apiPage = computed(() =>
       Math.ceil((page.value * resultsPerPage) / 20)
     );
 
-    console.log("apiPage", apiPage.value);
-
-    // call useCharacters with reactive page (watch apiPage)
     const { data, refetch } = useCharacters(apiPage);
 
-    // refetch whenever apiPage changes
     watch(apiPage, () => {
       refetch();
     });
@@ -80,6 +76,13 @@ export default defineComponent({
       if (page.value > 1) page.value--;
     };
 
+    const { proxy } = getCurrentInstance();
+    const router = proxy.$router;
+
+    const onCardClick = (id) => {
+      router.push(`/characters/${id}`);
+    };
+
     return {
       characters,
       pagination,
@@ -87,6 +90,8 @@ export default defineComponent({
       next,
       prev,
       page,
+      totalPages,
+      onCardClick,
     };
   },
 });

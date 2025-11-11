@@ -21,6 +21,7 @@
 <script>
 export default {
   name: "ThePagination",
+  emits: ["next", "prev", "goToPage"],
   props: {
     nextDisabled: {
       type: Boolean,

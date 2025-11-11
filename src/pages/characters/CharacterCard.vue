@@ -1,5 +1,5 @@
 <template>
-  <div class="character-card">
+  <div class="character-card" @click="onClick">
     <img :src="character.image" :alt="character.name" />
     <div class="details">
       <div class="name">{{ character.name }}</div>
@@ -18,16 +18,25 @@ export default {
       type: Object,
       required: true,
     },
+    onClick: {
+      type: Function,
+      required: true,
+    },
   },
 };
 </script>
 
 <style scoped>
 .character-card {
-  border: 1px solid #0b1f65;
+  border: 2px solid #0b1f65;
   padding: 10px;
   text-align: center;
   border-radius: 5px;
+  cursor: pointer;
+}
+
+.character-card:hover {
+  box-shadow: 0 0 10px rgba(86, 83, 83, 0.5);
 }
 
 .character-card img {
