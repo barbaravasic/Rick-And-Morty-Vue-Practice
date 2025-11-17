@@ -49,7 +49,7 @@ export default {
   gap: 10px;
   width: 100%;
   justify-content: center;
-  margin-bottom: 30px;
+  align-items: center;
 }
 
 .pages {

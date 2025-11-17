@@ -1,7 +1,7 @@
 import Vue from "vue";
 import VueRouter from "vue-router";
 import CharactersPage from "./pages/characters/CharactersPage.vue";
-import SingleCharacter from "./pages/SingleCharacter/SingleCharacter.vue";
+import SingleCharacter from "./pages/single-character/SingleCharacter.vue";
 
 Vue.use(VueRouter);
 

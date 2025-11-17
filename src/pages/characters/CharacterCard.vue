@@ -33,6 +33,10 @@ export default {
   text-align: center;
   border-radius: 5px;
   cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-height: 300px;
 }
 
 .character-card:hover {

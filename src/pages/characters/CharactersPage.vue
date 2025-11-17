@@ -1,6 +1,6 @@
 <template>
-  <div>
-    <h3>Search Input placeholder</h3>
+  <div class="page-container">
+    <SearchBar v-model="searchValue" />
     <div class="characters">
       <character-card
         v-for="character in characters"
@@ -9,37 +9,67 @@
         :onClick="() => onCardClick(character.id)"
       />
     </div>
-    <the-pagination
-      :page="page"
-      :pagination="pagination"
-      @next="next"
-      @prev="prev"
-      @goToPage="goToPage"
-      :nextDisabled="page === totalPages"
-      :prevDisabled="page === 1"
-    />
+    <div class="pagination-wrapper">
+      <the-pagination
+        :page="page"
+        :pagination="pagination"
+        @next="next"
+        @prev="prev"
+        @goToPage="goToPage"
+        :nextDisabled="page === totalPages"
+        :prevDisabled="page === 1"
+      />
+    </div>
   </div>
 </template>
 
 <script>
-import { computed, defineComponent, getCurrentInstance, ref, watch } from "vue";
+import {
+  computed,
+  defineComponent,
+  getCurrentInstance,
+  onBeforeUnmount,
+  ref,
+  watch,
+} from "vue";
 import ThePagination from "../../components/ThePagination.vue";
 import CharacterCard from "./CharacterCard.vue";
 import { useCharacters } from "./hooks/useCharacters";
+import SearchBar from "./SearchBar.vue";
 
 export default defineComponent({
-  components: { CharacterCard, ThePagination },
+  components: { CharacterCard, ThePagination, SearchBar },
   setup() {
     const resultsPerPage = 10;
     const page = ref(1);
+    const searchValue = ref("");
 
     const apiPage = computed(() =>
       Math.ceil((page.value * resultsPerPage) / 20)
     );
 
-    const { data, refetch } = useCharacters(apiPage);
+    const debouncedSearch = ref(searchValue.value);
+    let timeoutId = null;
+    const DEBOUNCE_MS = 500;
 
-    watch(apiPage, () => {
+    onBeforeUnmount(() => {
+      clearTimeout(timeoutId);
+    });
+
+    const { data, refetch } = useCharacters({
+      pageRef: apiPage,
+      searchRef: debouncedSearch,
+    });
+
+    watch(searchValue, (newVal) => {
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => {
+        page.value = 1;
+        debouncedSearch.value = newVal;
+      }, DEBOUNCE_MS);
+    });
+
+    watch([debouncedSearch, page], () => {
       refetch();
     });
 
@@ -92,16 +122,31 @@ export default defineComponent({
       page,
       totalPages,
       onCardClick,
+      searchValue,
     };
   },
 });
 </script>
 
 <style scoped>
+.page-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  height: calc(100vh - 75px);
+}
+
 .characters {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 20px;
-  padding: 20px;
+}
+
+.pagination-wrapper {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
 }
 </style>
