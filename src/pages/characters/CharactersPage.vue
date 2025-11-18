@@ -56,7 +56,7 @@ export default defineComponent({
       clearTimeout(timeoutId);
     });
 
-    const { data, refetch } = useCharacters({
+    const { data } = useCharacters({
       pageRef: apiPage,
       searchRef: debouncedSearch,
     });
@@ -67,10 +67,6 @@ export default defineComponent({
         page.value = 1;
         debouncedSearch.value = newVal;
       }, DEBOUNCE_MS);
-    });
-
-    watch([debouncedSearch, page], () => {
-      refetch();
     });
 
     const characters = computed(() => {
